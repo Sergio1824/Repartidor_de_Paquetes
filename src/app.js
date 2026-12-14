@@ -1,4 +1,5 @@
 import { ejecutarDijkstra } from './dijkstra.js';
+import { inicializarReparto } from './reparto.js';
 import { calles, destinoInicial, origenInicial, paradas } from './escenario.js';
 import { crearMapa } from './mapa.js';
 
@@ -222,3 +223,4 @@ botonAvanzar.addEventListener('click', () => {
 
 botonReiniciar.addEventListener('click', reiniciar);
 limpiarConsulta();
+inicializarReparto(paradas);

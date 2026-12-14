@@ -45,11 +45,16 @@ Con `V` paradas y `E` calles, la versión JavaScript tarda **O(V² + E)** en el 
 
 En el código de clase, el `set` ordenado mantiene el mínimo al inicio y permite borrar o insertar pares en tiempo logarítmico. Esa versión tarda **O((V + E) log V)** en un grafo con al menos dos paradas.
 
-## Traspaso de los dos algoritmos pendientes
+## Itinerario de paquetes
 
-Define primero un itinerario de entregas con un orden explícito, identificadores de paradas y pesos enteros no negativos en kilogramos. Las consultas por peso y capacidad deben compartir ese itinerario. Mantén las distancias en kilómetros en el grafo de Dijkstra y usa el orden del itinerario para las operaciones de reparto.
+La interfaz mantiene un itinerario ordenado de paquetes. Cada paquete tiene un identificador, una parada del mapa y un peso entero no negativo en kilogramos. Se pueden agregar paquetes al final, cambiar su peso o eliminarlos; al eliminar uno, las posiciones de los restantes se actualizan sin cambiar su orden. Los pesos de paquetes no modifican las distancias en kilometros de las calles.
 
-- **Fenwick Tree.** Crea un módulo independiente, por ejemplo `src/fenwick.js`. Usa `fenwick_tree (1).cpp` como referencia para construir el árbol, manejar índices internos desde 1 y consultar rangos inclusivos con la diferencia de dos prefijos. Completa la actualización pendiente en el ejemplo de clase propagando la diferencia `pesoNuevo - pesoAnterior` a los índices afectados. En la interfaz agrega una consulta entre dos posiciones del itinerario y un control para actualizar el peso de un pedido.
-- **Búsqueda binaria en la respuesta.** Crea un módulo independiente, por ejemplo `src/capacidad.js`. Conserva la búsqueda del primer valor factible de `BusquedaBinaria (5).cpp`. Busca desde el mayor peso de una parada hasta la suma de los pesos. Para evaluar una capacidad, recorre el itinerario en orden y empieza un viaje nuevo cuando el siguiente peso no quepa en el actual. La capacidad es factible si alcanza para terminar en hasta tres viajes. Usa los pesos vigentes después de cada actualización y muestra la capacidad mínima en la interfaz.
+### Fenwick Tree
 
-Ambos módulos pueden devolver su resultado y una lista de pasos, siguiendo la separación entre algoritmo y visualización de Dijkstra.
+src/fenwick.js construye el arbol de sumas con indices internos desde 1. La interfaz consulta rangos inclusivos [desde, hasta] mediante prefijo(hasta) - prefijo(desde - 1). La actualizacion reemplaza el peso de una posicion y propaga la diferencia pesoNuevo - pesoAnterior a las celdas afectadas. Consultar y actualizar cuesta **O(log n)**; reconstruir el arbol tras agregar o eliminar un paquete cuesta **O(n log n)**. Los controles reproducen las celdas visitadas y el acumulado de cada prefijo o cambio.
+
+### Busqueda binaria de capacidad
+
+src/capacidad.js busca la menor capacidad entre el peso individual mayor y la suma de todos los pesos. Para comprobar una capacidad, recorre el itinerario en orden, empezando un viaje nuevo cuando el siguiente paquete excederia la carga disponible. La capacidad es factible si se completa el itinerario en hasta tres viajes. Cada prueba cuesta **O(n)** y la busqueda completa **O(n log S)**, donde S es la suma de pesos. La interfaz muestra los limites, el punto medio y los viajes usados en cada iteracion. Se recalcula tras crear, eliminar o actualizar paquetes.
+
+La lista inicial contiene ocho paquetes de ejemplo con pesos [4, 7, 2, 9, 5, 3, 8, 6] kg. El resultado inicial de capacidad es 17 kg en tres viajes. Al borrar todos los paquetes, el simulador indica que no hay capacidad que calcular.

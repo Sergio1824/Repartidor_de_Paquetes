@@ -159,6 +159,65 @@
         </div>
       </section>
     </div>
+
+    <section class="panel reparto" aria-labelledby="titulo-reparto">
+      <div class="cabecera-seccion">
+        <div>
+          <h2 id="titulo-reparto" class="titulo-panel"><span class="icono-panel"><svg class="icono" aria-hidden="true"><use href="#icono-paquete"/></svg></span>Itinerario de paquetes</h2>
+          <p class="texto-ayuda">El orden de esta lista determina el orden de reparto. Los pesos están expresados en kilogramos.</p>
+        </div>
+      </div>
+      <form id="form-paquete" class="form-paquete">
+        <div class="campo"><label for="parada-paquete">Parada</label><select id="parada-paquete" required></select></div>
+        <div class="campo"><label for="peso-paquete">Peso (kg)</label><input id="peso-paquete" type="number" min="0" step="1" value="5" required></div>
+        <button class="boton boton-primario" type="submit">Agregar paquete</button>
+      </form>
+      <p id="mensaje-paquetes" class="mensaje" role="status" aria-live="polite"></p>
+      <div class="contenedor-tabla tabla-paquetes" role="region" aria-label="Paquetes del itinerario" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Posición</th><th scope="col">Paquete</th><th scope="col">Parada</th><th scope="col">Peso</th><th scope="col">Acciones</th></tr></thead>
+          <tbody id="filas-paquetes"></tbody>
+        </table>
+      </div>
+      <section class="algoritmo" aria-labelledby="titulo-fenwick">
+        <h3 id="titulo-fenwick">Consultas y actualizaciones</h3>
+        <p class="texto-ayuda">Consulta la suma de pesos entre posiciones inclusivas o actualiza el peso de un paquete.</p>
+        <form id="form-rango" class="form-en-linea">
+          <div class="campo"><label for="rango-inicio">Desde la posición</label><select id="rango-inicio" required></select></div>
+          <div class="campo"><label for="rango-fin">Hasta la posición</label><select id="rango-fin" required></select></div>
+          <button class="boton boton-secundario" type="submit">Consultar suma</button>
+        </form>
+        <p id="resultado-rango" class="resultado-algoritmo" aria-live="polite">Selecciona un rango para consultar su peso.</p>
+        <div id="arbol-fenwick" class="celdas-arbol" aria-label="Celdas internas del árbol Fenwick"></div>
+        <div class="encabezado-progreso"><label for="progreso-fenwick">Pasos de Fenwick</label><output id="contador-fenwick">Sin iniciar</output></div>
+        <progress id="progreso-fenwick" value="0" max="1"></progress>
+        <div class="controles controles-fenwick">
+          <button id="reproducir-fenwick" class="boton boton-acento" type="button" disabled><span class="texto-control">Reproducir</span></button>
+          <button id="avanzar-fenwick" class="boton boton-secundario" type="button" disabled>Siguiente paso</button>
+          <button id="reiniciar-fenwick" class="boton boton-icono" type="button" aria-label="Reiniciar pasos de Fenwick" disabled>↻</button>
+        </div>
+        <div class="paso-actual"><strong id="titulo-fenwick-paso">Esperando una operación</strong><p id="descripcion-fenwick-paso">Los índices internos del árbol comienzan en 1.</p></div>
+      </section>
+      <section class="algoritmo" aria-labelledby="titulo-capacidad">
+        <h3 id="titulo-capacidad">Capacidad mínima</h3>
+        <p class="texto-ayuda">Calcula la menor capacidad que permite entregar los paquetes en hasta tres viajes, respetando el orden.</p>
+        <p id="resultado-capacidad" class="resultado-algoritmo" aria-live="polite">Agrega paquetes para calcular la capacidad.</p>
+        <div class="resumen-busqueda" aria-label="Estado de la búsqueda binaria">
+          <span>Mínimo: <strong id="limite-inferior">—</strong> kg</span>
+          <span>Prueba: <strong id="punto-medio">—</strong> kg</span>
+          <span>Máximo: <strong id="limite-superior">—</strong> kg</span>
+          <span>Viajes: <strong id="viajes-prueba">—</strong></span>
+        </div>
+        <div class="encabezado-progreso"><label for="progreso-capacidad">Iteraciones de búsqueda</label><output id="contador-capacidad">Sin iniciar</output></div>
+        <progress id="progreso-capacidad" value="0" max="1"></progress>
+        <div class="controles controles-fenwick">
+          <button id="reproducir-capacidad" class="boton boton-acento" type="button" disabled><span class="texto-control">Reproducir</span></button>
+          <button id="avanzar-capacidad" class="boton boton-secundario" type="button" disabled>Siguiente paso</button>
+          <button id="reiniciar-capacidad" class="boton boton-icono" type="button" aria-label="Reiniciar búsqueda de capacidad" disabled>↻</button>
+        </div>
+        <div class="paso-actual"><strong id="titulo-capacidad-paso">Esperando paquetes</strong><p id="descripcion-capacidad-paso">La búsqueda se actualiza cada vez que cambia el itinerario.</p></div>
+      </section>
+    </section>
   </main>
 </body>
 </html>
