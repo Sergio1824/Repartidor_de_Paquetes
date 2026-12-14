@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122f29">
+  <title>Simulador de reparto de paquetes</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <svg class="definiciones" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icono-paquete" viewBox="0 0 24 24">
+      <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9M8 5.25l8 4.5"/>
+    </symbol>
+    <symbol id="icono-ruta" viewBox="0 0 24 24">
+      <circle cx="5" cy="17" r="2"/><circle cx="19" cy="7" r="2"/><path d="M7 17h7a2.5 2.5 0 0 0 0-5H9a2.5 2.5 0 0 1 0-5h8"/>
+    </symbol>
+    <symbol id="icono-origen" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="icono-destino" viewBox="0 0 24 24">
+      <path d="m12 4 8 8-8 8-8-8 8-8Z"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="icono-flecha" viewBox="0 0 24 24">
+      <path d="M5 12h14m-6-6 6 6-6 6"/>
+    </symbol>
+    <symbol id="icono-desplegar" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="icono-mapa" viewBox="0 0 24 24">
+      <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/>
+    </symbol>
+    <symbol id="icono-reproducir" viewBox="0 0 24 24">
+      <path d="M8 5.5v13l11-6.5L8 5.5Z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="icono-pausar" viewBox="0 0 24 24">
+      <path d="M9 6v12m6-12v12" stroke-width="2.6"/>
+    </symbol>
+    <symbol id="icono-avanzar" viewBox="0 0 24 24">
+      <path d="M6 6v12l9-6-9-6Z" fill="currentColor" stroke="none"/><path d="M18 6v12"/>
+    </symbol>
+    <symbol id="icono-reiniciar" viewBox="0 0 24 24">
+      <path d="M4 10a8 8 0 1 1 1.6 7m-2-12v5h5"/>
+    </symbol>
+    <symbol id="icono-distancia" viewBox="0 0 24 24">
+      <path d="M4 18h16v-5H4v5Zm4-5v2m4-2v2m4-2v2M6 8h12"/>
+    </symbol>
+    <symbol id="icono-tabla" viewBox="0 0 24 24">
+      <rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9m-6-4h16"/>
+    </symbol>
+  </svg>
+
+  <header class="barra-superior">
+    <div class="contenedor barra-contenido">
+      <div class="marca">
+        <span class="marca-icono"><svg class="icono" aria-hidden="true"><use href="#icono-paquete"/></svg></span>
+        <div><strong>Algorítmica II</strong><span>Proyecto final</span></div>
+      </div>
+      <span class="insignia-algoritmo"><span aria-hidden="true"></span>Dijkstra</span>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <div class="introduccion">
+      <h1>Simulador de reparto de paquetes</h1>
+      <p>Encuentra la ruta más corta y sigue la ejecución de Dijkstra en el mapa.</p>
+    </div>
+
+    <noscript><p class="aviso">Activa JavaScript para calcular y reproducir una ruta.</p></noscript>
+
+    <div class="paneles-principales">
+      <div class="herramientas">
+        <section class="panel planificador" aria-labelledby="titulo-planificador">
+          <h2 id="titulo-planificador" class="titulo-panel"><span class="icono-panel"><svg class="icono" aria-hidden="true"><use href="#icono-ruta"/></svg></span>Planificar ruta</h2>
+          <form id="consulta">
+            <div class="campo">
+              <label for="origen">Origen</label>
+              <div class="selector">
+                <svg class="icono selector-origen" aria-hidden="true"><use href="#icono-origen"/></svg>
+                <select id="origen" name="origen" required></select>
+                <svg class="icono selector-flecha" aria-hidden="true"><use href="#icono-desplegar"/></svg>
+              </div>
+            </div>
+            <div class="campo">
+              <label for="destino">Destino</label>
+              <div class="selector">
+                <svg class="icono selector-destino" aria-hidden="true"><use href="#icono-destino"/></svg>
+                <select id="destino" name="destino" required></select>
+                <svg class="icono selector-flecha" aria-hidden="true"><use href="#icono-desplegar"/></svg>
+              </div>
+            </div>
+            <button class="boton boton-primario calcular" type="submit">Calcular ruta<svg class="icono" aria-hidden="true"><use href="#icono-flecha"/></svg></button>
+          </form>
+        </section>
+
+        <section class="panel reproduccion" aria-labelledby="titulo-reproduccion">
+          <h2 id="titulo-reproduccion" class="titulo-panel"><span class="icono-panel"><svg class="icono" aria-hidden="true"><use href="#icono-reproducir"/></svg></span>Reproducción</h2>
+          <div class="encabezado-progreso">
+            <label for="progreso">Progreso</label>
+            <output id="contador-pasos" for="progreso" aria-live="off">Sin iniciar</output>
+          </div>
+          <progress id="progreso" value="0" max="1"></progress>
+          <div class="controles">
+            <button id="reproducir" class="boton boton-acento" type="button" disabled><svg class="icono" aria-hidden="true"><use id="icono-reproduccion" href="#icono-reproducir"/></svg><span id="texto-reproduccion">Reproducir</span></button>
+            <button id="avanzar" class="boton boton-secundario" type="button" disabled><svg class="icono" aria-hidden="true"><use href="#icono-avanzar"/></svg>Siguiente paso</button>
+            <button id="reiniciar" class="boton boton-icono" type="button" aria-label="Reiniciar animación" title="Reiniciar animación" disabled><svg class="icono" aria-hidden="true"><use href="#icono-reiniciar"/></svg></button>
+          </div>
+          <div class="paso-actual" role="status" aria-atomic="true">
+            <strong id="titulo-paso">Espera una consulta</strong>
+            <p id="descripcion-paso">Calcula una ruta para ver las decisiones del algoritmo.</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel panel-mapa" aria-labelledby="titulo-mapa">
+        <div class="cabecera-mapa">
+          <h2 id="titulo-mapa" class="titulo-panel"><span class="icono-panel"><svg class="icono" aria-hidden="true"><use href="#icono-mapa"/></svg></span>Mapa de reparto</h2>
+          <p id="datos-mapa" class="datos-mapa"></p>
+        </div>
+        <p class="ayuda-mapa">Desplaza el mapa para ver todas las paradas.</p>
+        <div class="lienzo-mapa" role="region" aria-label="Mapa desplazable" tabindex="0">
+          <svg id="mapa" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 440" role="img" aria-labelledby="nombre-mapa descripcion-mapa">
+            <title id="nombre-mapa">Red de paradas y calles</title>
+            <desc id="descripcion-mapa">Cada calle muestra su distancia en kilómetros. Consulta el paso actual y la tabla de distancias para seguir la ejecución en texto.</desc>
+            <image href="assets/mapa-base.svg" width="840" height="440" aria-hidden="true"/>
+            <g id="capa-calles"></g>
+            <g id="capa-pesos"></g>
+            <g id="capa-paradas"></g>
+          </svg>
+        </div>
+        <ul class="leyenda" aria-label="Leyenda del mapa">
+          <li><span class="muestra muestra-origen" aria-hidden="true"></span>Origen</li>
+          <li><span class="muestra muestra-destino" aria-hidden="true"></span>Destino</li>
+          <li><span class="muestra muestra-seleccion" aria-hidden="true"></span>Selección</li>
+          <li><span class="muestra muestra-mejora" aria-hidden="true"></span>Mejora</li>
+          <li><span class="muestra muestra-ruta" aria-hidden="true"></span>Ruta final</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="paneles-detalle">
+      <section class="panel resultado" aria-labelledby="titulo-resultado">
+        <h2 id="titulo-resultado" class="titulo-panel"><span class="icono-panel"><svg class="icono" aria-hidden="true"><use href="#icono-distancia"/></svg></span>Resultado de la ruta</h2>
+        <div id="resumen-resultado">
+          <p id="distancia-final" class="distancia-final" aria-label="Distancia mínima pendiente">—</p>
+          <p id="ruta-final" class="ruta-final">Calcula una ruta para ver su distancia mínima.</p>
+        </div>
+      </section>
+
+      <section class="panel distancias" aria-labelledby="titulo-distancias">
+        <h2 id="titulo-distancias" class="titulo-panel"><span class="icono-panel"><svg class="icono" aria-hidden="true"><use href="#icono-tabla"/></svg></span>Distancias desde el origen</h2>
+        <div class="contenedor-tabla" role="region" aria-label="Tabla de distancias desplazable" tabindex="0">
+          <table aria-labelledby="titulo-distancias">
+            <thead><tr><th scope="col">Parada</th><th scope="col">Distancia</th><th scope="col">Predecesor</th><th scope="col">Estado</th></tr></thead>
+            <tbody id="filas-distancias"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
