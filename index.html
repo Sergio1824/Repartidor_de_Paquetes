@@ -181,14 +181,14 @@
       </div>
       <section class="algoritmo" aria-labelledby="titulo-fenwick">
         <h3 id="titulo-fenwick">Consultas y actualizaciones</h3>
-        <p class="texto-ayuda">Consulta la suma de pesos entre posiciones inclusivas o actualiza el peso de un paquete.</p>
+        <p class="texto-ayuda">Consulta un rango de paquetes o actualiza su peso. Cada celda de Fenwick muestra la suma de las posiciones indicadas.</p>
         <form id="form-rango" class="form-en-linea">
           <div class="campo"><label for="rango-inicio">Desde la posición</label><select id="rango-inicio" required></select></div>
           <div class="campo"><label for="rango-fin">Hasta la posición</label><select id="rango-fin" required></select></div>
           <button class="boton boton-secundario" type="submit">Consultar suma</button>
         </form>
         <p id="resultado-rango" class="resultado-algoritmo" aria-live="polite">Selecciona un rango para consultar su peso.</p>
-        <div id="arbol-fenwick" class="celdas-arbol" aria-label="Celdas internas del árbol Fenwick"></div>
+        <ul id="arbol-fenwick" class="celdas-arbol" aria-label="Celdas del árbol Fenwick"></ul>
         <div class="encabezado-progreso"><label for="progreso-fenwick">Pasos de Fenwick</label><output id="contador-fenwick">Sin iniciar</output></div>
         <progress id="progreso-fenwick" value="0" max="1"></progress>
         <div class="controles controles-fenwick">
@@ -196,17 +196,27 @@
           <button id="avanzar-fenwick" class="boton boton-secundario" type="button" disabled>Siguiente paso</button>
           <button id="reiniciar-fenwick" class="boton boton-icono" type="button" aria-label="Reiniciar pasos de Fenwick" disabled>↻</button>
         </div>
-        <div class="paso-actual"><strong id="titulo-fenwick-paso">Esperando una operación</strong><p id="descripcion-fenwick-paso">Los índices internos del árbol comienzan en 1.</p></div>
+        <div class="paso-actual" role="status"><strong id="titulo-fenwick-paso">Esperando una operación</strong><p id="descripcion-fenwick-paso">Los índices internos del árbol comienzan en 1.</p></div>
       </section>
       <section class="algoritmo" aria-labelledby="titulo-capacidad">
         <h3 id="titulo-capacidad">Capacidad mínima</h3>
         <p class="texto-ayuda">Calcula la menor capacidad que permite entregar los paquetes en hasta tres viajes, respetando el orden.</p>
         <p id="resultado-capacidad" class="resultado-algoritmo" aria-live="polite">Agrega paquetes para calcular la capacidad.</p>
         <div class="resumen-busqueda" aria-label="Estado de la búsqueda binaria">
-          <span>Mínimo: <strong id="limite-inferior">—</strong> kg</span>
+          <span>Límite inferior: <strong id="limite-inferior">—</strong> kg</span>
           <span>Prueba: <strong id="punto-medio">—</strong> kg</span>
-          <span>Máximo: <strong id="limite-superior">—</strong> kg</span>
+          <span>Límite superior: <strong id="limite-superior">—</strong> kg</span>
           <span>Viajes: <strong id="viajes-prueba">—</strong></span>
+        </div>
+        <div id="grafico-capacidad" class="grafico-capacidad" aria-hidden="true" hidden>
+          <div class="recta-capacidad">
+            <span class="rango-capacidad"></span>
+            <span class="marca-capacidad"></span>
+          </div>
+          <div id="escala-capacidad" class="escala-capacidad">
+            <span id="inicio-escala-capacidad"></span>
+            <span id="fin-escala-capacidad"></span>
+          </div>
         </div>
         <div class="encabezado-progreso"><label for="progreso-capacidad">Iteraciones de búsqueda</label><output id="contador-capacidad">Sin iniciar</output></div>
         <progress id="progreso-capacidad" value="0" max="1"></progress>
@@ -215,7 +225,7 @@
           <button id="avanzar-capacidad" class="boton boton-secundario" type="button" disabled>Siguiente paso</button>
           <button id="reiniciar-capacidad" class="boton boton-icono" type="button" aria-label="Reiniciar búsqueda de capacidad" disabled>↻</button>
         </div>
-        <div class="paso-actual"><strong id="titulo-capacidad-paso">Esperando paquetes</strong><p id="descripcion-capacidad-paso">La búsqueda se actualiza cada vez que cambia el itinerario.</p></div>
+        <div class="paso-actual" role="status"><strong id="titulo-capacidad-paso">Esperando paquetes</strong><p id="descripcion-capacidad-paso">La búsqueda se actualiza cada vez que cambia el itinerario.</p></div>
       </section>
     </section>
   </main>

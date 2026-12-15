@@ -6,6 +6,7 @@ const PAQUETES_INICIALES = [4, 7, 2, 9, 5, 3, 8, 6].map((peso, indice) => ({
   parada: (indice + 1) % 8,
   peso,
 }));
+const MAX_VIAJES = 3;
 
 function crearReproductor(prefijo, aplicarPaso) {
   const progreso = document.querySelector(`#progreso-${prefijo}`);
@@ -89,6 +90,8 @@ export function inicializarReparto(paradas) {
   const selectorInicio = document.querySelector('#rango-inicio');
   const selectorFin = document.querySelector('#rango-fin');
   const celdasArbol = document.querySelector('#arbol-fenwick');
+  const tituloFenwickPaso = document.querySelector('#titulo-fenwick-paso');
+  const descripcionFenwickPaso = document.querySelector('#descripcion-fenwick-paso');
   const resultadoRango = document.querySelector('#resultado-rango');
   const resultadoCapacidad = document.querySelector('#resultado-capacidad');
   const mensajePaquetes = document.querySelector('#mensaje-paquetes');
@@ -99,38 +102,53 @@ export function inicializarReparto(paradas) {
     viajes: document.querySelector('#viajes-prueba'),
     titulo: document.querySelector('#titulo-capacidad-paso'),
     descripcion: document.querySelector('#descripcion-capacidad-paso'),
+    grafico: document.querySelector('#grafico-capacidad'),
+    escala: document.querySelector('#escala-capacidad'),
+    inicioEscala: document.querySelector('#inicio-escala-capacidad'),
+    finEscala: document.querySelector('#fin-escala-capacidad'),
   };
   let paquetes = PAQUETES_INICIALES.map((paquete) => ({ ...paquete }));
   let siguienteId = paquetes.length + 1;
   let fenwick = crearFenwick(paquetes.map(({ peso }) => peso));
-  const indicesActivos = new Set();
+  let bajoInicial = 0;
+  let altoInicial = 0;
 
   paradas.forEach(({ nombre }, indice) => selectorParada.add(new Option(nombre, indice)));
 
-  const reproductorFenwick = crearReproductor('fenwick', (paso, indice, total) => {
-    indicesActivos.clear();
-    (paso.indices ?? []).forEach((valor) => indicesActivos.add(valor));
+  const reproductorFenwick = crearReproductor('fenwick', (paso, indice) => {
+    const valores = fenwick.obtenerCeldas();
+    // El paso inicial muestra las sumas anteriores a todos los cambios.
+    for (const cambio of paso.cambios?.slice(indice) ?? []) {
+      valores[cambio.indice - 1] = cambio.anterior;
+    }
     [...celdasArbol.children].forEach((celda, posicion) => {
-      celda.classList.toggle('celda-activa', indicesActivos.has(posicion + 1));
+      celda.classList.toggle('celda-activa', paso.indiceActivo === posicion + 1);
+      const peso = `${valores[posicion]} kg`;
+      const valorCelda = celda.querySelector('strong');
+      if (valorCelda.textContent !== peso) valorCelda.textContent = peso;
     });
-    document.querySelector('#titulo-fenwick-paso').textContent = paso.titulo;
-    document.querySelector('#descripcion-fenwick-paso').textContent = paso.descripcion;
+    tituloFenwickPaso.textContent = paso.titulo;
+    descripcionFenwickPaso.textContent = paso.descripcion;
   });
 
   const reproductorCapacidad = crearReproductor('capacidad', (paso) => {
+    const bajo = paso.bajo ?? paso.capacidad;
+    const medio = paso.medio ?? paso.capacidad;
+    const alto = paso.alto ?? paso.capacidad;
+    const amplitud = altoInicial - bajoInicial;
+    const porcentaje = (valor) => amplitud === 0 ? '50%' : `${(valor - bajoInicial) / amplitud * 100}%`;
+    capacidadUI.grafico.style.setProperty('--extremo-inferior', porcentaje(bajo));
+    capacidadUI.grafico.style.setProperty('--marca-prueba', porcentaje(medio));
+    capacidadUI.grafico.style.setProperty('--extremo-superior', porcentaje(alto));
+    capacidadUI.bajo.textContent = bajo;
+    capacidadUI.medio.textContent = medio;
+    capacidadUI.alto.textContent = alto;
+    capacidadUI.viajes.textContent = `${paso.viajes} / ${MAX_VIAJES}`;
     if (paso.tipo === 'resultado') {
-      capacidadUI.bajo.textContent = paso.capacidad;
-      capacidadUI.medio.textContent = paso.capacidad;
-      capacidadUI.alto.textContent = paso.capacidad;
-      capacidadUI.viajes.textContent = `${paso.viajes} / ${paso.maxViajes}`;
       capacidadUI.titulo.textContent = 'Capacidad mínima encontrada';
       capacidadUI.descripcion.textContent = `${paso.capacidad} kg alcanza para completar el itinerario en ${paso.viajes} viaje${paso.viajes === 1 ? '' : 's'}.`;
       return;
     }
-    capacidadUI.bajo.textContent = paso.bajo;
-    capacidadUI.medio.textContent = paso.medio;
-    capacidadUI.alto.textContent = paso.alto;
-    capacidadUI.viajes.textContent = `${paso.viajes} / ${3}`;
     capacidadUI.titulo.textContent = `Prueba con ${paso.medio} kg`;
     capacidadUI.descripcion.textContent = paso.factible
       ? `Se completa en ${paso.viajes} viajes. Es factible; se reduce el límite superior a ${paso.siguienteAlto} kg.`
@@ -140,14 +158,18 @@ export function inicializarReparto(paradas) {
   function mostrarCeldas() {
     const valores = fenwick.obtenerCeldas();
     celdasArbol.replaceChildren(...valores.map((valor, indice) => {
-      const celda = document.createElement('div');
+      const posicion = indice + 1;
+      const inicio = posicion - (posicion & -posicion) + 1;
+      const celda = document.createElement('li');
       celda.className = 'celda-arbol';
-      celda.dataset.indice = indice + 1;
+      celda.dataset.indice = posicion;
       const indiceTexto = document.createElement('span');
-      indiceTexto.textContent = `Árbol[${indice + 1}]`;
+      indiceTexto.textContent = `Árbol[${posicion}]`;
+      const rangoTexto = document.createElement('span');
+      rangoTexto.textContent = inicio === posicion ? `Posición ${posicion}` : `Posiciones ${inicio}–${posicion}`;
       const valorTexto = document.createElement('strong');
       valorTexto.textContent = `${valor} kg`;
-      celda.append(indiceTexto, valorTexto);
+      celda.append(indiceTexto, rangoTexto, valorTexto);
       return celda;
     }));
   }
@@ -222,15 +244,23 @@ export function inicializarReparto(paradas) {
     reproductorCapacidad.pausar();
     if (!paquetes.length) {
       resultadoCapacidad.textContent = 'Agrega paquetes para calcular la capacidad.';
+      capacidadUI.grafico.hidden = true;
       for (const elemento of [capacidadUI.bajo, capacidadUI.medio, capacidadUI.alto, capacidadUI.viajes]) elemento.textContent = '—';
       capacidadUI.titulo.textContent = 'Esperando paquetes';
       capacidadUI.descripcion.textContent = 'La búsqueda se actualiza cada vez que cambia el itinerario.';
       reproductorCapacidad.cargar([]);
       return;
     }
-    const resultado = calcularCapacidad(paquetes.map(({ peso }) => peso), 3);
-    resultadoCapacidad.textContent = `Capacidad mínima: ${resultado.capacidad} kg · ${resultado.viajes} viaje${resultado.viajes === 1 ? '' : 's'} de hasta 3.`;
+    const resultado = calcularCapacidad(paquetes.map(({ peso }) => peso), MAX_VIAJES);
+    const primerPaso = resultado.pasos[0];
+    bajoInicial = primerPaso.bajo ?? resultado.capacidad;
+    altoInicial = primerPaso.alto ?? resultado.capacidad;
+    capacidadUI.inicioEscala.textContent = `${bajoInicial} kg`;
+    capacidadUI.finEscala.textContent = `${altoInicial} kg`;
+    capacidadUI.escala.hidden = bajoInicial === altoInicial;
+    resultadoCapacidad.textContent = `Capacidad mínima: ${resultado.capacidad} kg · ${resultado.viajes} viaje${resultado.viajes === 1 ? '' : 's'} de hasta ${MAX_VIAJES}.`;
     reproductorCapacidad.cargar(resultado.pasos);
+    capacidadUI.grafico.hidden = false;
   }
 
   function cambiarLista(mensaje) {
@@ -240,7 +270,7 @@ export function inicializarReparto(paradas) {
     cargarCapacidad();
     resultadoRango.textContent = 'Selecciona un rango para consultar su peso.';
     mensajePaquetes.textContent = mensaje;
-    reproductorFenwick.cargar([{ titulo: 'Árbol Fenwick reconstruido', descripcion: `Se reconstruyó el árbol para ${paquetes.length} paquete${paquetes.length === 1 ? '' : 's'}.`, indices: [] }]);
+    reproductorFenwick.cargar([{ titulo: 'Árbol Fenwick reconstruido', descripcion: `Se reconstruyó el árbol para ${paquetes.length} paquete${paquetes.length === 1 ? '' : 's'}.` }]);
   }
 
   function sumaSeguraConCambio(posicion, pesoNuevo) {
@@ -278,7 +308,8 @@ export function inicializarReparto(paradas) {
     evento.preventDefault();
     const formulario = evento.target;
     const id = formulario.dataset.id;
-    const pesoNuevo = Number(formulario.querySelector('input').value);
+    const campoPeso = formulario.querySelector('input');
+    const pesoNuevo = Number(campoPeso.value);
     if (!Number.isSafeInteger(pesoNuevo) || pesoNuevo < 0) {
       mensajePaquetes.textContent = 'Ingresa un peso entero no negativo.';
       return;
@@ -290,15 +321,19 @@ export function inicializarReparto(paradas) {
     }
     const cambio = fenwick.actualizar(posicion, pesoNuevo);
     paquetes[posicion - 1].peso = pesoNuevo;
-    const pasos = [{ titulo: `Actualizar ${id}`, descripcion: `Peso anterior: ${cambio.pesoAnterior} kg. Peso nuevo: ${pesoNuevo} kg. Se propaga la diferencia ${cambio.diferencia >= 0 ? '+' : ''}${cambio.diferencia} kg.`, indices: [] }];
+    campoPeso.value = String(pesoNuevo);
+    const pasos = [{
+      titulo: `Actualizar ${id}`,
+      descripcion: `El peso cambia de ${cambio.pesoAnterior} a ${pesoNuevo} kg. Avanza para ver cómo se propaga la diferencia de ${cambio.diferencia >= 0 ? '+' : ''}${cambio.diferencia} kg.`,
+      cambios: cambio.pasos,
+    }];
     cambio.pasos.forEach((paso) => pasos.push({
       titulo: `Actualizar Árbol[${paso.indice}]`,
       descripcion: `${paso.anterior} kg ${cambio.diferencia >= 0 ? '+' : '−'} ${Math.abs(cambio.diferencia)} kg = ${paso.valor} kg.`,
-      indices: [paso.indice],
+      indiceActivo: paso.indice,
+      cambios: cambio.pasos,
     }));
-    pasos.push({ titulo: 'Actualización terminada', descripcion: `El árbol refleja el nuevo peso de ${id}.`, indices: [] });
-    dibujarPaquetes();
-    mostrarCeldas();
+    pasos.push({ titulo: 'Actualización terminada', descripcion: `El árbol refleja el nuevo peso de ${id}.` });
     resultadoRango.textContent = `${id} actualizado: ${cambio.pesoAnterior} kg → ${pesoNuevo} kg.`;
     mensajePaquetes.textContent = 'La capacidad mínima se recalculó con el peso actualizado.';
     reproductorFenwick.cargar(pasos);
@@ -311,18 +346,18 @@ export function inicializarReparto(paradas) {
     const hasta = Number(selectorFin.value);
     if (desde > hasta) {
       resultadoRango.textContent = 'La posición inicial debe ser menor o igual que la posición final.';
-      reproductorFenwick.cargar([{ titulo: 'Rango no válido', descripcion: 'El extremo inicial no puede superar el extremo final.', indices: [] }]);
+      reproductorFenwick.cargar([{ titulo: 'Rango no válido', descripcion: 'El extremo inicial no puede superar el extremo final.' }]);
       return;
     }
     const resultado = fenwick.consultarRango(desde, hasta);
     resultadoRango.textContent = `Peso total de las posiciones ${desde} a ${hasta}: ${resultado.suma} kg.`;
-    const pasos = [{ titulo: `Consultar ${desde}–${hasta}`, descripcion: 'Una suma de rango inclusiva se calcula como prefijo(hasta) − prefijo(desde − 1).', indices: [] }];
+    const pasos = [{ titulo: `Consultar ${desde}–${hasta}`, descripcion: 'Una suma de rango inclusiva se calcula como prefijo(hasta) − prefijo(desde − 1).' }];
     resultado.pasos.forEach((paso) => pasos.push({
       titulo: `Leer Árbol[${paso.indice}]`,
       descripcion: `Prefijo ${paso.lado} en ${paso.posicion}: se suma ${paso.valor} kg; acumulado de ese prefijo: ${paso.acumulado} kg.`,
-      indices: [paso.indice],
+      indiceActivo: paso.indice,
     }));
-    pasos.push({ titulo: `Resultado: ${resultado.suma} kg`, descripcion: `Prefijo(${hasta}) − prefijo(${desde - 1}) = ${resultado.suma} kg.`, indices: [] });
+    pasos.push({ titulo: `Resultado: ${resultado.suma} kg`, descripcion: `Prefijo(${hasta}) − prefijo(${desde - 1}) = ${resultado.suma} kg.` });
     reproductorFenwick.cargar(pasos);
   });
 
